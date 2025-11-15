@@ -1,5 +1,5 @@
-cmake_minimum_required(VERSION 2.8.3)
-project(fast_livo)
+cmake_minimum_required(VERSION 3.18)
+project(fast_livo LANGUAGES CXX CUDA)
 
 set(CMAKE_BUILD_TYPE "Release")
 message(STATUS "Build Type: ${CMAKE_BUILD_TYPE}")
@@ -7,6 +7,19 @@ message(STATUS "Build Type: ${CMAKE_BUILD_TYPE}")
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+# CUDA configuration
+set(CMAKE_CUDA_STANDARD 17)
+set(CMAKE_CUDA_STANDARD_REQUIRED ON)
+find_package(CUDA REQUIRED)
+enable_language(CUDA)
+set(CMAKE_CUDA_ARCHITECTURES 75 80 86 89 90)  # Support Turing to Hopper
+message(STATUS "CUDA Version: ${CUDA_VERSION}")
+message(STATUS "CUDA Architectures: ${CMAKE_CUDA_ARCHITECTURES}")
+
+# CUDA compiler flags
+set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} --expt-relaxed-constexpr --use_fast_math")
+set(CMAKE_CUDA_FLAGS_RELEASE "${CMAKE_CUDA_FLAGS_RELEASE} -O3")
 
 # Set common compile options
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread -fexceptions")
@@ -114,8 +127,25 @@ include_directories(
   ${PCL_INCLUDE_DIRS}
   ${OpenCV_INCLUDE_DIRS}
   ${Sophus_INCLUDE_DIRS}
+  ${CUDA_INCLUDE_DIRS}
   include
+  include/gpu
 )
+
+# Add GPU libraries
+add_library(gpu_utils
+  src/gpu/gpu_utils.cu
+  src/gpu/gpu_memory.cu
+)
+set_target_properties(gpu_utils PROPERTIES CUDA_SEPARABLE_COMPILATION ON)
+
+add_library(gpu_kernels
+  src/gpu/point_cloud_kernels.cu
+  src/gpu/vio_kernels.cu
+  src/gpu/ekf_kernels.cu
+  src/gpu/spatial_hash.cu
+)
+set_target_properties(gpu_kernels PROPERTIES CUDA_SEPARABLE_COMPILATION ON)
 
 # Add libraries
 add_library(vio src/vio.cpp src/frame.cpp src/visual_point.cpp)
@@ -134,11 +164,16 @@ target_link_libraries(fastlivo_mapping
   lio
   pre
   imu_proc
+  gpu_utils
+  gpu_kernels
   ${catkin_LIBRARIES}
   ${PCL_LIBRARIES}
   ${OpenCV_LIBRARIES}
   ${Sophus_LIBRARIES}
   ${Boost_LIBRARIES}
+  ${CUDA_LIBRARIES}
+  ${CUDA_CUBLAS_LIBRARIES}
+  ${CUDA_cusolver_LIBRARY}
 )
 
 # Link mimalloc if found

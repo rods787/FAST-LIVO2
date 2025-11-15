@@ -1,0 +1,125 @@
+# FAST-LIVO2 GPU Configuration
+# This file contains GPU-specific settings for hardware acceleration
+
+# Enable/disable GPU acceleration
+use_gpu: true
+
+# GPU device selection (0 for first GPU, 1 for second, etc.)
+gpu_device_id: 0
+
+# Performance settings
+gpu_performance:
+  # Minimum number of points to use GPU (below this, CPU may be faster due to transfer overhead)
+  min_points_for_gpu: 1000
+
+  # Number of CUDA streams for concurrent operations (2-8 recommended)
+  num_streams: 4
+
+  # Batch size for parallel processing
+  batch_size: 1024
+
+  # Use pinned (page-locked) host memory for faster CPU-GPU transfers
+  use_pinned_memory: true
+
+# Spatial hash configuration
+spatial_hash:
+  # Hash table capacity (larger = fewer collisions, more memory)
+  # Recommended: 1.5-2.0 × expected number of voxels
+  initial_capacity: 1000000
+
+  # Maximum load factor before resizing (0.5-0.75 recommended)
+  load_factor: 0.65
+
+# VIO GPU settings
+vio_gpu:
+  # Image patch configuration
+  patch_size: 8
+  patch_half_size: 4
+
+  # Pyramid levels for multi-scale processing
+  pyramid_levels: 4
+
+  # Minimum gradient for feature selection
+  min_gradient: 5.0
+
+  # Huber loss threshold for robust estimation
+  huber_threshold: 10.0
+
+# EKF GPU settings
+ekf_gpu:
+  # Use cuBLAS for matrix operations
+  use_cublas: true
+
+  # Use cuSOLVER for matrix inversion
+  use_cusolver: true
+
+  # Maximum number of iterations
+  max_iterations: 5
+
+  # Convergence threshold
+  convergence_threshold: 1e-6
+
+# Memory management
+memory:
+  # Enable memory pooling for reduced allocation overhead
+  use_memory_pool: true
+
+  # Pre-allocate GPU memory for common operations
+  preallocate_buffers: true
+
+  # Maximum GPU memory usage (MB), 0 = unlimited
+  max_gpu_memory_mb: 2048
+
+# Debug settings
+debug:
+  # Enable CUDA error checking (slower, use for debugging only)
+  cuda_error_checking: false
+
+  # Print GPU timing information
+  print_gpu_timings: true
+
+  # Print memory usage statistics
+  print_memory_stats: false
+
+  # Synchronize after each kernel launch (for profiling)
+  synchronize_kernels: false
+
+# Fallback settings
+fallback:
+  # Automatically fall back to CPU if GPU fails
+  auto_fallback_to_cpu: true
+
+  # Retry GPU initialization on failure
+  retry_gpu_init: true
+
+  # Number of retries
+  max_retries: 3
+
+# Advanced settings
+advanced:
+  # Enable peer-to-peer access for multi-GPU systems
+  enable_peer_access: false
+
+  # Use unified memory (managed memory)
+  use_unified_memory: false
+
+  # CUDA stream priority (-1 = low, 0 = normal, 1 = high)
+  stream_priority: 0
+
+  # Enable CUDA graphs for kernel sequence optimization
+  use_cuda_graphs: false
+
+# Hardware-specific optimizations
+hardware:
+  # GPU architecture (auto-detected if not specified)
+  # Options: turing, ampere, ada, hopper
+  gpu_architecture: auto
+
+  # Enable architecture-specific optimizations
+  enable_arch_optimizations: true
+
+  # Use Tensor Cores if available (Ampere+)
+  use_tensor_cores: true
+
+  # Mixed precision (FP16/FP32) for Tensor Core operations
+  use_mixed_precision: false
